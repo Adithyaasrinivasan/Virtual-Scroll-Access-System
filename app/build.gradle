@@ -1,0 +1,71 @@
+
+plugins {
+    id 'application'
+    id 'jacoco'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JUnit Jupiter (JUnit 5)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Application dependencies
+    implementation libs.guava
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+    implementation 'org.jline:jline:3.30.6'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'org.example.App'
+}
+
+// Configure JUnit Jupiter
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+// Generate code coverage reports
+jacocoTestReport {
+    dependsOn test
+
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = false
+    }
+}
+
+// Enforce >75% line coverage
+jacocoTestCoverageVerification {
+    dependsOn test
+
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.76
+            }
+        }
+    }
+}
+
+// Fail the build if coverage is below 76%
+tasks.named('check') {
+    dependsOn jacocoTestCoverageVerification
+}
+
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+}
